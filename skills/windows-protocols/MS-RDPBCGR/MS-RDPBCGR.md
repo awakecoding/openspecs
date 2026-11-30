@@ -658,7 +658,7 @@ Table of Contents
 </details>
 
 For the legal notice and IP terms, see [LEGAL.md](../LEGAL.md).
-Last updated: 3/9/2026.
+Last updated: 11/23/2026.
 See [Revision History](#revision-history) for full version history.
 
 <a id="Section_1"></a>
@@ -1711,7 +1711,7 @@ If this field is present, then the **highColorDepth** field MUST also be present
 | RNS_UD_CS_WANT_32BPP_SESSION 0x0002 | Indicates that the client is requesting a session color depth of 32 bpp. This flag is necessary because the **highColorDepth** field does not support a value of 32. If this flag is set, the **highColorDepth** field SHOULD be set to 24 to provide an acceptable fallback for the scenario where the server does not support 32 bpp color. |
 | RNS_UD_CS_SUPPORT_STATUSINFO_PDU 0x0004 | Indicates that the client supports the **Server Status Info PDU** (section [2.2.5.2](#Section_2.2.5.2)). |
 | RNS_UD_CS_STRONG_ASYMMETRIC_KEYS 0x0008 | Indicates that the client supports asymmetric keys larger than 512 bits for use with the **Server Certificate** (section [2.2.1.4.3.1](#Section_2.2.1.4.3.1)) sent in the **Server Security Data** block (section [2.2.1.4.3](#Section_2.2.1.4.3)). |
-| RNS_UD_CS_RELATIVE_MOUSE_INPUT 0x0010 | This flag MUST be ignored by the server if the **version** field is less than 0x00080011. If the **version** field is greater than or equal to 0x0008001, then this flag indicates that the client supports relative mouse mode (section [2.2.8.1.1.3.1.1.7](#Section_2.2.8.1.1.3.1.1.7) and section [2.2.8.1.2.2.7](#Section_2.2.8.1.2.2.7)). |
+| RNS_UD_CS_RELATIVE_MOUSE_INPUT 0x0010 | Indicates that the client supports relative mouse mode (section [2.2.8.1.1.3.1.1.7](#Section_2.2.8.1.1.3.1.1.7) and section [2.2.8.1.2.2.7](#Section_2.2.8.1.2.2.7)). |
 | RNS_UD_CS_VALID_CONNECTION_TYPE 0x0020 | Indicates that the **connectionType** field contains valid data. |
 | RNS_UD_CS_SUPPORT_MONITOR_LAYOUT_PDU 0x0040 | Indicates that the client supports the **Monitor Layout PDU** (section [2.2.12.1](#Section_2.2.12.1)). |
 | RNS_UD_CS_SUPPORT_NETCHAR_AUTODETECT 0x0080 | Indicates that the client supports network characteristics detection using the structures and PDUs described in section [2.2.14](#Section_2.2.14). |
@@ -21983,7 +21983,7 @@ The changes made to this document are listed in the following table. For more in
 
 | Section | Description | Revision class |
 | --- | --- | --- |
-| [2.2.1.2.2](#Section_2.2.1.2.2) RDP Negotiation Failure (RDP_NEG_FAILURE) | Added failureCode "ENTRA_AUTH_REQUIRED_BY_SERVER 0x00000007" in the RDP Negotiation Failure (RDP_NEG_FAILURE) section. | Major |
+| [2.2.1.3.2](#Section_2.2.1.3.2) Client Core Data (TS_UD_CS_CORE) | 52459 : Updated the RNS_UD_CS_RELATIVE_MOUSE_INPUT 0x0010 description to remove the version check. | Major |
 
 <a id="revision-history"></a>
 
@@ -22063,3 +22063,4 @@ The changes made to this document are listed in the following table. For more in
 | 11/19/2024 | 60.0 | Major | Significantly changed the technical content. |
 | 4/7/2025 | 61.0 | Major | Significantly changed the technical content. |
 | 3/9/2026 | 62.0 | Major | Significantly changed the technical content. |
+| 11/23/2026 | 63.0 | Major | Significantly changed the technical content. |

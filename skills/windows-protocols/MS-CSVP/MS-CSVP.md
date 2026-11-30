@@ -210,6 +210,8 @@ Table of Contents
       - [3.10.4.9 ConfigClusterCertV2 (Opnum 14)](#Section_3.10.4.9)
       - [3.10.4.10 RetrieveClusterCertV2 (Opnum 15)](#Section_3.10.4.10)
       - [3.10.4.11 GenerateClusterCertV2 (Opnum 16)](#Section_3.10.4.11)
+      - [3.10.4.12 ValidateManagedIdentity (Opnum 17)](#Section_3.10.4.12)
+      - [3.10.4.13 GetNodeCapability (Opnum 18)](#Section_3.10.4.13)
     - [3.10.5 Timer Events](#Section_3.10.5)
     - [3.10.6 Other Local Events](#Section_3.10.6)
   - [3.11 IClusterSetup Client Details](#Section_3.11)
@@ -338,7 +340,7 @@ Table of Contents
 </details>
 
 For the legal notice and IP terms, see [LEGAL.md](../LEGAL.md).
-Last updated: 11/21/2025.
+Last updated: 11/23/2026.
 See [Revision History](#revision-history) for full version history.
 
 <a id="Section_1"></a>
@@ -547,6 +549,10 @@ We conduct frequent surveys of the normative references to assure their continue
 ### 1.2.2 Informative References
 
 [MS-UAMG] Microsoft Corporation, "[Update Agent Management Protocol](../MS-UAMG/MS-UAMG.md)".
+
+[MSKB-5131085] Microsoft Corporation, "November 10, 2026—KB5131085", November 2026, [https://support.microsoft.com/help/5131085](https://go.microsoft.com/fwlink/?LinkId=2388722)
+
+[MSKB-5131090] Microsoft Corporation, "November 10, 2026—KB5131090", November 2026, [https://support.microsoft.com/help/5131090](https://go.microsoft.com/fwlink/?LinkId=2388918)
 
 <a id="Section_1.3"></a>
 ## 1.3 Overview
@@ -4820,6 +4826,8 @@ Methods in RPC Opnum Order
 | [ConfigClusterCertV2](#Section_3.10.4.9) | Stores the certificate and cluster secret in an implementation-specific manner on the server. Opnum: 14 |
 | [RetrieveClusterCertV2](#Section_3.10.4.10) | Returns the certificate and cluster secret stored on this server. Opnum: 15 |
 | [GenerateClusterCertV2](#Section_3.10.4.11) | Generates and returns a new certificate. Opnum :16 |
+| [ValidateManagedIdentity](#Section_3.10.4.12) | Validates that the server node has cloud managed identity access to the specified storage account and container. Opnum: 17 |
+| [GetNodeCapability](#Section_3.10.4.13) | Queries the server for a named node capability and returns the capability value. Opnum: 18 |
 
 <a id="Section_3.10.4.1"></a>
 #### 3.10.4.1 ConfigSvcSecret (Opnum 3)
@@ -5161,6 +5169,72 @@ When processing this call, the server MUST generate a new certificate with certi
 - If *certType* is ClusterSet_PKU2U, the certificate name MUST be set to CSUSR.
 The server returns the certificate to the client.
 
+<a id="Section_3.10.4.12"></a>
+#### 3.10.4.12 ValidateManagedIdentity (Opnum 17)
+
+The **ValidateManagedIdentity** method<39> SHOULD validate that the server node has cloud managed identity access to the specified storage account and container. This method is used during cluster setup to verify that a node joining a cluster with a Cloud Witness configured for managed identity authentication can access the witness storage account. If the server does not implement this method, the server MUST return RPC_S_PROCNUM_OUT_OF_RANGE (0x000006D1).
+
+HRESULT ValidateManagedIdentity (
+
+[ in ] BSTR AccountName,
+
+[ in ] BSTR EndpointInfo,
+
+[ in ] BSTR ContainerName
+
+);
+
+**AccountName:** The storage account name to validate access for the storage account and container.
+
+**EndpointInfo:** The storage endpoint suffix (for example, "core.windows.net").
+
+**ContainerName:** The name of the container to validate access for the storage account and container.
+
+**Return Values:** A signed 32-bit value that indicates return status. If the method returns a negative value, it has failed. Zero or positive values indicate success, with the lower 16 bits in positive nonzero values containing warnings or flags defined in the method implementation. For more information about Win32 error codes and HRESULT values, see [MS-ERREF](../MS-ERREF/MS-ERREF.md) section 2.1 and 2.2.
+
+| Return value/code | Description |
+| --- | --- |
+| 0x00000000 S_OK | The call was successful. |
+
+For any other condition, this method MUST return a value that is not one of the values listed in the preceding table. The client MUST behave in one consistent, identical manner for all values that are not listed in the preceding table.
+
+Exceptions Thrown: No exceptions are thrown beyond those thrown by the underlying RPC protocol [MS-RPCE](../MS-RPCE/MS-RPCE.md).
+
+The opnum field value for this method is 17.
+
+When processing this call, the server MUST validate that it can authenticate using cloud managed identity and access the specified storage account and container. If the server does not support the Cloud Witness managed identity feature, the server MUST fail the method.
+
+<a id="Section_3.10.4.13"></a>
+#### 3.10.4.13 GetNodeCapability (Opnum 18)
+
+The GetNodeCapability method<40> SHOULD query the server for a named capability and return the corresponding capability value. If the server does not implement this method, the server MUST return RPC_S_PROCNUM_OUT_OF_RANGE (0x000006D1).
+
+HRESULT GetNodeCapability (
+
+[ in ] BSTR CapabilityName,
+
+[ out ] ULONGLONG* CapabilityValue
+
+);
+
+**CapabilityName:** A Unicode string that specifies the name of the capability to query.
+
+**CapabilityValue:** A pointer to a 64-bit unsigned integer that receives the capability value.
+
+**Return Values:** A signed 32-bit value that indicates return status. If the method returns a negative value, it has failed. Zero or positive values indicate success, with the lower 16 bits in positive nonzero values containing warnings or flags defined in the method implementation. For more information about Win32 error codes and HRESULT values, see [MS-ERREF](../MS-ERREF/MS-ERREF.md) section 2.1 and 2.2.
+
+| Return value/code | Description |
+| --- | --- |
+| 0x00000000 S_OK | The call was successful. |
+
+For any other condition, this method MUST return a value that is not one of the values listed in the preceding table. The client MUST behave in one consistent, identical manner for all values that are not listed in the preceding table.
+
+Exceptions Thrown: No exceptions are thrown beyond those thrown by the underlying RPC protocol [MS-RPCE](../MS-RPCE/MS-RPCE.md).
+
+The opnum field value for this method is 18.
+
+When processing this call, the server MUST retrieve the node **CapabilityValue** for the provided CapabilityName using an implementation-specific method<41>. If CapabilityName is not recognized, the server MUST return S_OK and set **CapabilityValue** to 0.
+
 <a id="Section_3.10.5"></a>
 ### 3.10.5 Timer Events
 
@@ -5326,7 +5400,7 @@ Return the following information to the client:
 <a id="Section_3.12.4.3"></a>
 #### 3.12.4.3 GenerateClusterLogInLocalTime (Opnum 5)
 
-The **GenerateClusterLogInLocalTime** method<39> writes a file that contains diagnostic information about [**failover clusters**](#gt_failover-cluster) for the server on which it executes. The file uses local time instead of GMT. The content and format of the file are implementation-specific but SHOULD contain diagnostic information.
+The **GenerateClusterLogInLocalTime** method<42> writes a file that contains diagnostic information about [**failover clusters**](#gt_failover-cluster) for the server on which it executes. The file uses local time instead of GMT. The content and format of the file are implementation-specific but SHOULD contain diagnostic information.
 
 HRESULT GenerateClusterLogInLocalTime {
 
@@ -5358,7 +5432,7 @@ The server returns the following information to the client:
 <a id="Section_3.12.4.4"></a>
 #### 3.12.4.4 GenerateTimeSpanLogInLocalTime (Opnum 6)
 
-The **GenerateTimeSpanLogInLocalTime** method<40> writes a file that contains diagnostic information about [**failover clusters**](#gt_failover-cluster) for the server on which it executes. The log entries in the file date back only for the specified number of minutes. The file uses local time instead of GMT. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
+The **GenerateTimeSpanLogInLocalTime** method<43> writes a file that contains diagnostic information about [**failover clusters**](#gt_failover-cluster) for the server on which it executes. The log entries in the file date back only for the specified number of minutes. The file uses local time instead of GMT. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
 
 HRESULT GenerateTimeSpanLogInLocalTime {
 
@@ -5442,7 +5516,7 @@ No additional local events are used on the client beyond the events maintained i
 <a id="Section_3.14"></a>
 ## 3.14 IClusterFirewall Server Details
 
-The server SHOULD<41> support the IClusterFirewall [**DCOM**](#gt_distributed-component-object-model-dcom) [**interface**](#gt_interface).
+The server SHOULD<44> support the IClusterFirewall [**DCOM**](#gt_distributed-component-object-model-dcom) [**interface**](#gt_interface).
 
 <a id="Section_3.14.1"></a>
 ### 3.14.1 Abstract Data Model
@@ -5589,7 +5663,7 @@ None.
 <a id="Section_3.15"></a>
 ## 3.15 IClusterFirewall Client Details
 
-The client SHOULD<42> support the [IClusterFirewall](#Section_3.14) [**DCOM**](#gt_distributed-component-object-model-dcom) [**interface**](#gt_interface).
+The client SHOULD<45> support the [IClusterFirewall](#Section_3.14) [**DCOM**](#gt_distributed-component-object-model-dcom) [**interface**](#gt_interface).
 
 <a id="Section_3.15.1"></a>
 ### 3.15.1 Abstract Data Model
@@ -5659,7 +5733,7 @@ Servers implementing **IClusterUpdate** MUST be initialized by registering the [
 
 This protocol MUST indicate to the [**RPC**](#gt_remote-procedure-call-rpc) runtime that it is to perform a [**strict NDR/NDR64 data consistency check**](#gt_strict-ndrndr64-data-consistency-check) at target level 6.0, as specified in [MS-RPCE](../MS-RPCE/MS-RPCE.md) (section 3). This protocol MUST indicate to the RPC runtime that it is to reject a NULL unique or full pointer with nonzero conformant value, as specified in [MS-RPCE] (section 3).
 
-The **IClusterUpdate** [**interface**](#gt_interface) methods do not have any dependencies. This interface SHOULD<43> be supported.
+The **IClusterUpdate** [**interface**](#gt_interface) methods do not have any dependencies. This interface SHOULD<46> be supported.
 
 All methods in this interface MUST NOT throw exceptions.
 
@@ -5817,7 +5891,7 @@ No protocol timers are required beyond those used internally by RPC to implement
 <a id="Section_3.18.3"></a>
 ### 3.18.3 Initialization
 
-The Failover Cluster Setup and Validation IClusterLogEx Remote Protocol server<44> MUST be initialized by registering the [**RPC**](#gt_remote-procedure-call-rpc) [**interface**](#gt_interface) and listening on the RPC [**well-known endpoint**](#gt_well-known-endpoint), as specified in section [2.1](#Section_2.1). The server MUST then wait for Failover Cluster Setup and Validation IClusterLogEx Remote Protocol clients to establish connections.
+The Failover Cluster Setup and Validation IClusterLogEx Remote Protocol server<47> MUST be initialized by registering the [**RPC**](#gt_remote-procedure-call-rpc) [**interface**](#gt_interface) and listening on the RPC [**well-known endpoint**](#gt_well-known-endpoint), as specified in section [2.1](#Section_2.1). The server MUST then wait for Failover Cluster Setup and Validation IClusterLogEx Remote Protocol clients to establish connections.
 
 <a id="Section_3.18.4"></a>
 ### 3.18.4 Message Processing Events and Sequencing Rules
@@ -5850,7 +5924,7 @@ Methods in RPC Opnum Order
 <a id="Section_3.18.4.1"></a>
 #### 3.18.4.1 GenerateClusterLog (Opnum 3)
 
-The **GenerateClusterLog** method<45> writes a file that contains diagnostic information about [**failover clusters**](#gt_failover-cluster) for the server on which it executes. The content and format of the file are implementation-specific but contain diagnostic information.
+The **GenerateClusterLog** method<48> writes a file that contains diagnostic information about [**failover clusters**](#gt_failover-cluster) for the server on which it executes. The content and format of the file are implementation-specific but contain diagnostic information.
 
 HRESULT GenerateClusterLog {
 
@@ -5893,7 +5967,7 @@ Return the following information to the client:
 <a id="Section_3.18.4.2"></a>
 #### 3.18.4.2 GenerateClusterHealthLog (Opnum 4)
 
-The **GenerateClusterHealthLog** method<46> generates the health log file on cluster nodes. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
+The **GenerateClusterHealthLog** method<49> generates the health log file on cluster nodes. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
 
 HRESULT GenerateClusterHealthLog {
 
@@ -5935,7 +6009,7 @@ Return the following information to the client:
 <a id="Section_3.18.4.3"></a>
 #### 3.18.4.3 GenerateClusterSetLog (Opnum 5)
 
-The **GenerateClusterSetLog** method<47> generates the cluster set log file on cluster nodes. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
+The **GenerateClusterSetLog** method<50> generates the cluster set log file on cluster nodes. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
 
 HRESULT GenerateClusterSetLog {
 
@@ -5977,7 +6051,7 @@ Return the following information to the client:
 <a id="Section_3.18.4.4"></a>
 #### 3.18.4.4 GenerateClusterNetworkLog (Opnum 6)
 
-The **GenerateClusterNetworkLog** method<48> generates the cluster network log file on cluster **nodes**. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
+The **GenerateClusterNetworkLog** method<51> generates the cluster network log file on cluster **nodes**. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
 
 HRESULT GenerateClusterNetworkLog {
 
@@ -6019,7 +6093,7 @@ Return the following information to the client:
 <a id="Section_3.18.4.5"></a>
 #### 3.18.4.5 ExportClusterPerformanceHistory (Opnum 7)
 
-The **ExportClusterPerformanceHistroy** method<49> generates the health log file on cluster nodes. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
+The **ExportClusterPerformanceHistroy** method<52> generates the health log file on cluster nodes. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
 
 HRESULT ExportClusterPerformanceHistory {
 
@@ -6065,7 +6139,7 @@ Return the following information to the client:
 <a id="Section_3.18.4.6"></a>
 #### 3.18.4.6 GenerateNetftLog (Opnum 8)
 
-The **GenerateNetftLog** method<50> generates the Netft log file on cluster nodes. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
+The **GenerateNetftLog** method<53> generates the Netft log file on cluster nodes. The content and format of the file is implementation-specific but SHOULD contain diagnostic information.
 
 HRESULT GenerateNeftLog {
 
@@ -6130,7 +6204,7 @@ No protocol timers are required beyond those used internally by RPC to implement
 <a id="Section_3.19.3"></a>
 ### 3.19.3 Initialization
 
-The Failover Cluster Setup and Validation IClusterLogEx2 Remote Protocol server<51> MUST be initialized by registering the RPC interface and listening on the RPC [**well-known endpoint**](#gt_well-known-endpoint), as specified in section [2.1](#Section_2.1). The server MUST then wait for Failover Cluster Setup and Validation IClusterLogEx2 Remote Protocol clients to establish connections.
+The Failover Cluster Setup and Validation IClusterLogEx2 Remote Protocol server<54> MUST be initialized by registering the RPC interface and listening on the RPC [**well-known endpoint**](#gt_well-known-endpoint), as specified in section [2.1](#Section_2.1). The server MUST then wait for Failover Cluster Setup and Validation IClusterLogEx2 Remote Protocol clients to establish connections.
 
 <a id="Section_3.19.4"></a>
 ### 3.19.4 Message Processing Events and Sequencing Rules
@@ -6145,7 +6219,7 @@ The IClusterLogEx2 interface methods do not have any dependencies, including:
 <a id="Section_3.19.4.1"></a>
 #### 3.19.4.1 GenerateLogEx (Opnum 9)
 
-The **GenerateLogEx** method<52> writes a file that contains diagnostic information about [**failover clusters**](#gt_failover-cluster) for the server on which it executes. The content and format of the file are implementation-specific but SHOULD contain diagnostic information.
+The **GenerateLogEx** method<55> writes a file that contains diagnostic information about [**failover clusters**](#gt_failover-cluster) for the server on which it executes. The content and format of the file are implementation-specific but SHOULD contain diagnostic information.
 
 HRESULT GenerateLogEx {
 
@@ -6169,7 +6243,7 @@ HRESULT GenerateLogEx {
 
 **LogFilePath**: Upon successful completion of this method, the server MUST set this parameter to the location where the server has exposed a file containing the diagnostic log data. The path is relative to the machine and starts with a [**share**](#gt_share) name. The format is "<share>\<filename>" where <share> is a share name, and <filename> is the name of the file or [**device**](#gt_device). The LogFilePath parameter MUST form a valid [**UncPath**](#gt_uncpath) if \\servername>\ is prepended to its contents. On unsuccessful completion of this method, the client MUST ignore this value.
 
-**NoCollate**: If TRUE and if the generated cluster log would consist of multiple sections, individual sections of the log file SHOULD<53> be generated into separate files in **LogFilePath**.
+**NoCollate**: If TRUE and if the generated cluster log would consist of multiple sections, individual sections of the log file SHOULD<56> be generated into separate files in **LogFilePath**.
 
 **Return Values**: A signed 32-bit value that indicates return status. If the method returns a negative value, it has failed. Zero or positive values indicate success, with the lower 16 bits in positive nonzero values containing warnings or flags defined in the method implementation. For more information about Microsoft Win32 error codes and HRESULT values, see [MS-ERREF](../MS-ERREF/MS-ERREF.md) sections 2.2 and 2.1.
 
@@ -6196,7 +6270,7 @@ Return the following information to the client:
 <a id="Section_3.19.4.2"></a>
 #### 3.19.4.2 GetCountLogs (Opnum 10)
 
-The **GetCountLogs** method<54> returns the number of log files that were generated by a preceding call to the **GenerateLogEx** method (section [3.19.4.1](#Section_3.19.4.1)).
+The **GetCountLogs** method<57> returns the number of log files that were generated by a preceding call to the **GenerateLogEx** method (section [3.19.4.1](#Section_3.19.4.1)).
 
 HRESULT GetCountLogs {
 
@@ -6228,7 +6302,7 @@ Return the following information to the client:
 <a id="Section_3.19.4.3"></a>
 #### 3.19.4.3 GetLogFilePath (Opnum 11)
 
-The **GetLogFilePath** method<55> returns the server-relative path of a log file that was generated by a preceding call to the **GenerateLogEx** method (section [3.19.4.1](#Section_3.19.4.1)).
+The **GetLogFilePath** method<58> returns the server-relative path of a log file that was generated by a preceding call to the **GenerateLogEx** method (section [3.19.4.1](#Section_3.19.4.1)).
 
 HRESULT GetLogFilePath {
 
@@ -6288,7 +6362,7 @@ No protocol timers are required beyond those used internally by RPC to implement
 <a id="Section_3.20.3"></a>
 ### 3.20.3 Initialization
 
-The Failover Cluster Setup and Validation IClusterLogEx3 Remote Protocol server<56> MUST be initialized by registering the RPC interface and listening on the RPC [**well-known endpoint**](#gt_well-known-endpoint), as specified in section [2.1](#Section_2.1). The server MUST then wait for Failover Cluster Setup and Validation IClusterLogEx3 Remote Protocol clients to establish connections.
+The Failover Cluster Setup and Validation IClusterLogEx3 Remote Protocol server<59> MUST be initialized by registering the RPC interface and listening on the RPC [**well-known endpoint**](#gt_well-known-endpoint), as specified in section [2.1](#Section_2.1). The server MUST then wait for Failover Cluster Setup and Validation IClusterLogEx3 Remote Protocol clients to establish connections.
 
 <a id="Section_3.20.4"></a>
 ### 3.20.4 Message Processing Events and Sequencing Rules
@@ -6302,7 +6376,7 @@ The IClusterLogEx3 interface methods do not have any dependencies, including:
 <a id="Section_3.20.4.1"></a>
 #### 3.20.4.1 GenerateLogEx2 (Opnum 17)
 
-The **GenerateLogEx2** method<57> writes a file that contains diagnostic information about failover clusters for the server on which it executes. The content and format of the file are implementation-specific but SHOULD contain diagnostic information.
+The **GenerateLogEx2** method<60> writes a file that contains diagnostic information about failover clusters for the server on which it executes. The content and format of the file are implementation-specific but SHOULD contain diagnostic information.
 
 HRESULT GenerateLogEx2 (
 
@@ -6328,7 +6402,7 @@ HRESULT GenerateLogEx2 (
 
 **LogFilePath:** Upon successful completion of this method, the server MUST set this parameter to the location where the server has exposed a file containing the diagnostic log data. The path is relative to the machine and starts with a **share** name. The format is "<share>\<filename>" where <share> is a share name, and <filename> is the name of the file or device. The LogFilePath parameter MUST form a valid [**UncPath**](#gt_uncpath) if \\servername>\ is prepended to its contents. On unsuccessful completion of this method, the client MUST ignore this value.
 
-**NoCollate:** If TRUE and if the generated cluster log would consist of multiple sections, individual sections of the log file SHOULD<58> be generated into separate files in **LogFilePath**.
+**NoCollate:** If TRUE and if the generated cluster log would consist of multiple sections, individual sections of the log file SHOULD<61> be generated into separate files in **LogFilePath**.
 
 **SemicolonSeperatedLogFilesPath:** Upon successful completion of this method, the server MUST set this parameter to a semicolon-delimited list of all the files generated into the path specified by **LogFilePath**. On unsuccessful completion of this method, the client MUST ignore this value.
 
@@ -7321,6 +7395,24 @@ HRESULT GenerateClusterCertV2(
 
 );
 
+HRESULT ValidateManagedIdentity(
+
+[in] BSTR AccountName,
+
+[in] BSTR EndpointInfo,
+
+[in] BSTR ContainerName
+
+);
+
+HRESULT GetNodeCapability(
+
+[in] BSTR CapabilityName,
+
+[out] ULONGLONG* CapabilityValue
+
+);
+
 };
 
 [
@@ -7814,50 +7906,82 @@ The upgrade version is set based on the following table.
 
 <38> Section 3.10.4.11: The **GenerateClusterCertV2** method is implemented in Windows Server v1803 and later.
 
-<39> Section 3.12.4.3: The **GenerateClusterLogInLocalTime** method is implemented in Windows Server v1709 and later.
+<39> Section 3.10.4.12: The **ValidateManagedIdentity** method is implemented in Windows Server 2025 and later. On Windows Server 2025 and later with the Cloud Witness managed identity feature enabled, this method validates cloud managed identity access to the specified storage account and container.
 
-<40> Section 3.12.4.4: The **GenerateTimeSpanLogInLocalTime** method is implemented in Windows Server v1709 and later.
+<40> Section 3.10.4.13: The **GetNodeCapability** method is implemented in Windows Server 2019 with [[MSKB-5131085]](https://go.microsoft.com/fwlink/?LinkId=2388722) and Windows Server 2022 with [[MSKB-5131090]](https://go.microsoft.com/fwlink/?LinkId=2388918).
 
-<41> Section 3.14: Windows Server 2008 operating system does not support the [IClusterFirewall](#Section_3.14) [**DCOM**](#gt_distributed-component-object-model-dcom) interface.
+<41> Section 3.10.4.13: On Windows Server 2019 and Windows Server 2022, the recognized CapabilityName is "FunctionalityList", which returns a 64-bit bitmask with the following bit definitions:
 
-<42> Section 3.15: Windows Server 2008 and Windows Vista SP1 do not support the IClusterFirewall DCOM interface.
+| Value | Definition |
+| --- | --- |
+| 0x0000000000000001 AVAILABILITY_SET_FAULT_DOMAIN | Availability Set Fault Domain Support |
+| 0x0000000000000002 AFFINITY_RULE | Affinity Rule Support. This is supported in Windows Server 2022 only. |
+| 0x0000000000000004 NODE_DRAIN_ERROR_CODE | Node Drain Error Code Support. This is supported in Windows Server 2022 only. |
+| 0x4000000000000000 LONG_PASSWORDS | Long Password Support |
 
-<43> Section 3.16.4: Windows Server 2008 and Windows Vista SP1 do not support the IClusterUpdate DCOM interface.
+Windows Server 2019 and Windows Server 2022 return S_OK with LONG_PASSWORDS bit set to zero in **CapabilityValue**.
 
-<44> Section 3.18.3: The Failover Cluster Setup and Validation IClusterLogEx Remote Protocol server is implemented in Windows Server 2022, 23H2 and later.
+<42> Section 3.12.4.3: The **GenerateClusterLogInLocalTime** method is implemented in Windows Server v1709 and later.
 
-<45> Section 3.18.4.1: The **GenerateClusterLog** method is implemented in Windows Server 2022, 23H2 and later.
+<43> Section 3.12.4.4: The **GenerateTimeSpanLogInLocalTime** method is implemented in Windows Server v1709 and later.
 
-<46> Section 3.18.4.2: The **GenerateClusterHealthLog** method is implemented in Windows Server 2022, 23H2 and later.
+<44> Section 3.14: Windows Server 2008 operating system does not support the [IClusterFirewall](#Section_3.14) [**DCOM**](#gt_distributed-component-object-model-dcom) interface.
 
-<47> Section 3.18.4.3: The **GenerateClusterSetLog** method is implemented in Windows Server 2022, 23H2 and later.
+<45> Section 3.15: Windows Server 2008 and Windows Vista SP1 do not support the IClusterFirewall DCOM interface.
 
-<48> Section 3.18.4.4: The **GenerateClusterNetworkLog** method is implemented in Windows Server 2022, 23H2 and later.
+<46> Section 3.16.4: Windows Server 2008 and Windows Vista SP1 do not support the IClusterUpdate DCOM interface.
 
-<49> Section 3.18.4.5: The **ExportClusterPerformanceHistroy** method is implemented in Windows Server 2022, 23H2 and later.
+<47> Section 3.18.3: The Failover Cluster Setup and Validation IClusterLogEx Remote Protocol server is implemented in Windows Server 2022, 23H2 and later.
 
-<50> Section 3.18.4.6: The **GenerateNetftLog** method is implemented in Windows Server 2022, 23H2 and later.
+<48> Section 3.18.4.1: The **GenerateClusterLog** method is implemented in Windows Server 2022, 23H2 and later.
 
-<51> Section 3.19.3: The Failover Cluster Setup and Validation IClusterLogEx2 Remote Protocol server is implemented in Windows Server 2022, 23H2 and later.
+<49> Section 3.18.4.2: The **GenerateClusterHealthLog** method is implemented in Windows Server 2022, 23H2 and later.
 
-<52> Section 3.19.4.1: The **GenerateLogEx** method is implemented in Windows Server 2022, 23H2 and later.
+<50> Section 3.18.4.3: The **GenerateClusterSetLog** method is implemented in Windows Server 2022, 23H2 and later.
 
-<53> Section 3.19.4.1: The *NoCollate* parameter is implemented in Windows Server 2022, 23H2 and later.
+<51> Section 3.18.4.4: The **GenerateClusterNetworkLog** method is implemented in Windows Server 2022, 23H2 and later.
 
-<54> Section 3.19.4.2: The **GetCountLogs** method is implemented in Windows Server 2022, 23H2 and later.
+<52> Section 3.18.4.5: The **ExportClusterPerformanceHistroy** method is implemented in Windows Server 2022, 23H2 and later.
 
-<55> Section 3.19.4.3: The **GetLogFilePath** method is implemented in Windows Server 2022, 23H2 and later.
+<53> Section 3.18.4.6: The **GenerateNetftLog** method is implemented in Windows Server 2022, 23H2 and later.
 
-<56> Section 3.20.3: The Failover Cluster Setup and Validation IClusterLogEx3 Remote Protocol server is implemented in Windows Server 2025 and later.
+<54> Section 3.19.3: The Failover Cluster Setup and Validation IClusterLogEx2 Remote Protocol server is implemented in Windows Server 2022, 23H2 and later.
 
-<57> Section 3.20.4.1: The **GenerateLogEx2** method is implemented in Windows Server 2025 and later.
+<55> Section 3.19.4.1: The **GenerateLogEx** method is implemented in Windows Server 2022, 23H2 and later.
 
-<58> Section 3.20.4.1: The *NoCollate* parameter is implemented in Windows Server 2022, 23H2 and later.
+<56> Section 3.19.4.1: The *NoCollate* parameter is implemented in Windows Server 2022, 23H2 and later.
+
+<57> Section 3.19.4.2: The **GetCountLogs** method is implemented in Windows Server 2022, 23H2 and later.
+
+<58> Section 3.19.4.3: The **GetLogFilePath** method is implemented in Windows Server 2022, 23H2 and later.
+
+<59> Section 3.20.3: The Failover Cluster Setup and Validation IClusterLogEx3 Remote Protocol server is implemented in Windows Server 2025 and later.
+
+<60> Section 3.20.4.1: The **GenerateLogEx2** method is implemented in Windows Server 2025 and later.
+
+<61> Section 3.20.4.1: The *NoCollate* parameter is implemented in Windows Server 2022, 23H2 and later.
 
 <a id="Section_8"></a>
 # 8 Change Tracking
 
-No table of changes is available. The document is either new or has had no changes since its last release.
+This section identifies changes that were made to this document since the last release. Changes are classified as Major, Minor, or None.
+
+The revision class **Major** means that the technical content in the document was significantly revised. Major changes affect protocol interoperability or implementation. Examples of major changes are:
+
+- A document revision that incorporates changes to interoperability requirements.
+- A document revision that captures changes to protocol functionality.
+The revision class **Minor** means that the meaning of the technical content was clarified. Minor changes do not affect protocol interoperability or implementation. Examples of minor changes are updates to clarify ambiguity at the sentence, paragraph, or table level.
+
+The revision class **None** means that no new technical changes were introduced. Minor editorial and formatting changes may have been made, but the relevant technical content is identical to the last released version.
+
+The changes made to this document are listed in the following table. For more information, please contact [dochelp@microsoft.com](mailto:dochelp@microsoft.com).
+
+| Section | Description | Revision class |
+| --- | --- | --- |
+| [3.10.4](#Section_3.10.4) Message Processing Events and Sequencing Rules | Added the `ValidateManagedIdentity` and `GetNodeCapability` methods and their descriptions. | Major |
+| [3.10.4.12](#Section_3.10.4.12) ValidateManagedIdentity (Opnum 17) | Added a new section for the `ValidateManagedIdentity' method. | Major |
+| [3.10.4.13](#Section_3.10.4.13) GetNodeCapability (Opnum 18) | Added a new section for the 'GetNodeCapability' method. | Major |
+| [6](#Section_6) Appendix A: Full IDL | Added IDL syntax extensions for the 'ValidateManagedIdentity and 'GetNodeCapability' method. | Major |
 
 <a id="revision-history"></a>
 
@@ -7922,3 +8046,4 @@ No table of changes is available. The document is either new or has had no chang
 | 9/16/2024 | 33.0 | None | No changes to the meaning, language, or formatting of the technical content. |
 | 9/9/2025 | 34.0 | Major | Significantly changed the technical content. |
 | 11/21/2025 | 34.0 | None | No changes to the meaning, language, or formatting of the technical content. |
+| 11/23/2026 | 35.0 | Major | Significantly changed the technical content. |
