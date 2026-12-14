@@ -107,7 +107,7 @@ Table of Contents
 </details>
 
 For the legal notice and IP terms, see [LEGAL.md](../LEGAL.md).
-Last updated: 3/30/2026.
+Last updated: 12/8/2026.
 See [Revision History](#revision-history) for full version history.
 
 <a id="Section_1"></a>
@@ -466,7 +466,7 @@ options [4] BIT STRING OPTIONAL,
 
 **user-id**: Contains the user identifiers. This can be either the user name and realm or the user's certificate.
 
-**checksum**: This is the Kerberos checksum (as defined in [[RFC3961]](https://go.microsoft.com/fwlink/?LinkId=90450)) computed over the DER encoding of the ASN.1 type S4UUserID contained in the user-id field that immediately precedes this field. The [**key**](#gt_key) used is the [**session key**](#gt_session-key) of the [**TGT**](#gt_ticket-granting-ticket-tgt) used in the [**TGS**](#gt_ticket-granting-service-tgs) request (note that the same key is used in the TGS request and reply when this padata is used in both the request and the reply); the checksum operation is the required checksum for the encryption type of that TGT session key per [RFC3961]; and the key usage is 26. Because there is no required checksum type defined for the encryption type RC4_HMAC_NT (23), if the key's encryption type is RC4_HMAC_NT (23) the checksum type is KERB_CHECKSUM_HMAC_MD5 (-138) as defined in section 4 of [[RFC4757]](https://go.microsoft.com/fwlink/?LinkId=90488).<5> If the encryption type is "not-newer" (note that the term "not-newer" is described in section 1 of [[RFC4121]](https://go.microsoft.com/fwlink/?LinkId=90459)), a padata element of type 130 is included in the encrypted-pa-data field of the reply (note that the encrypted-pa-data field is described in appendix A of [[RFC6806]](https://go.microsoft.com/fwlink/?linkid=2095478)). The padata of type 130 in the encrypted-pa-data field contains the checksum value in the [**S4U**](#gt_service-for-user-s4u) request concatenated with the checksum value in the S4U reply. The checksum value of a Kerberos Checksum type here refers to the OCTET STRING of the Checksum field. The client when receiving this padata type in the encrypted-pa-data field MUST verify the checksum values match with the corresponding checksum values in the request and the reply.
+**checksum**: This is the Kerberos checksum (as defined in [[RFC3961]](https://go.microsoft.com/fwlink/?LinkId=90450)) computed over the DER encoding of the ASN.1 type S4UUserID contained in the user-id field that immediately precedes this field. The [**key**](#gt_key) used is the [**session key**](#gt_session-key) from the Authenticator in the [**TGS**](#gt_ticket-granting-service-tgs) request, if present. Otherwise, the key used is the session key of the [**TGT**](#gt_ticket-granting-ticket-tgt) used in the TGS request (note that the same key is used in the TGS request and reply when this padata is used in both the request and the reply); the checksum operation is the required checksum for the encryption type of that key per [RFC3961]; and the key usage is 26, except as specified by **KERB_S4U_OPTIONS_use_reply_key_usage** below. Because there is no required checksum type defined for the encryption type RC4_HMAC_NT (23), if the key's encryption type is RC4_HMAC_NT (23) the checksum type is KERB_CHECKSUM_HMAC_MD5 (-138) as defined in section 4 of [[RFC4757]](https://go.microsoft.com/fwlink/?LinkId=90488).<5> If the encryption type is "not-newer" (note that the term "not-newer" is described in section 1 of [[RFC4121]](https://go.microsoft.com/fwlink/?LinkId=90459)), a padata element of type 130 is included in the encrypted-pa-data field of the reply (note that the encrypted-pa-data field is described in appendix A of [[RFC6806]](https://go.microsoft.com/fwlink/?linkid=2095478)). The padata of type 130 in the encrypted-pa-data field contains the checksum value in the [**S4U**](#gt_service-for-user-s4u) request concatenated with the checksum value in the S4U reply. The checksum value of a Kerberos Checksum type here refers to the OCTET STRING of the Checksum field. The client when receiving this padata type in the encrypted-pa-data field MUST verify the checksum values match with the corresponding checksum values in the request and the reply.
 
 **nonce**: This contains the identically named field in the [**KDC**](#gt_key-distribution-center-kdc) body of the containing request.
 
@@ -1004,7 +1004,7 @@ The changes made to this document are listed in the following table. For more in
 
 | Section | Description | Revision class |
 | --- | --- | --- |
-| [2.2.2](#Section_2.2.2) PA_S4U_X509_USER | 32862 : Updated checksum reference and added WBN for Ge and prior clients using rsa-md4 (2) checksum. | Major |
+| [2.2.2](#Section_2.2.2) PA_S4U_X509_USER | 53032 : Updated checksum field definition in PA_S4U_X509_USER message. | Major |
 
 <a id="revision-history"></a>
 
@@ -1075,3 +1075,4 @@ The changes made to this document are listed in the following table. For more in
 | 8/11/2025 | 24.0 | Major | Significantly changed the technical content. |
 | 1/13/2026 | 24.1 | Minor | Clarified the meaning of the technical content. |
 | 3/30/2026 | 25.0 | Major | Significantly changed the technical content. |
+| 12/8/2026 | 26.0 | Major | Significantly changed the technical content. |

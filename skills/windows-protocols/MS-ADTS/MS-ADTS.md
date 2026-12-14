@@ -1068,7 +1068,7 @@ Table of Contents
 </details>
 
 For the legal notice and IP terms, see [LEGAL.md](../LEGAL.md).
-Last updated: 10/26/2026.
+Last updated: 12/8/2026.
 See [Revision History](#revision-history) for full version history.
 
 <a id="Section_1"></a>
@@ -1943,6 +1943,8 @@ We conduct frequent surveys of the normative references to assure their continue
 
 [MS-CTA] Microsoft Corporation, "[Claims Transformation Algorithm](../MS-CTA/MS-CTA.md)".
 
+[MS-DNSP] Microsoft Corporation, "[Domain Name Service (DNS) Server Management Protocol](../MS-DNSP/MS-DNSP.md)".
+
 [MS-DRSR] Microsoft Corporation, "[Directory Replication Service (DRS) Remote Protocol](../MS-DRSR/MS-DRSR.md)".
 
 [MS-DTYP] Microsoft Corporation, "[Windows Data Types](../MS-DTYP/MS-DTYP.md)".
@@ -2140,6 +2142,8 @@ We conduct frequent surveys of the normative references to assure their continue
 
 [MSFT-CVE-2025-27469] Microsoft Corporation, "Windows Lightweight Directory Access Protocol (LDAP) Denial of Service Vulnerability", [https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-27469](https://go.microsoft.com/fwlink/?linkid=2313302)
 
+[MSFT-CVE-2026-124095] Microsoft Corporation, "CVE-2026-124095", December 08, 2026, [https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-124095](https://go.microsoft.com/fwlink/?LinkId=2390742)
+
 [MSFT-ENTRA] Microsoft Corporation, "What is Microsoft Entra?", [https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra](https://go.microsoft.com/fwlink/?linkid=2353754)
 
 [MSKB-3070083] Microsoft Corporation, "Domain join against a Windows Server 2012 R2-based domain controller fails if SPN is not unique in the forest", [https://support.microsoft.com/en-us/kb/3070083](https://go.microsoft.com/fwlink/?LinkId=619010)
@@ -2184,9 +2188,9 @@ We conduct frequent surveys of the normative references to assure their continue
 
 [MSKB-5094128] Microsoft Corporation, "June 9, 2026—KB5094128", June 2026, [https://support.microsoft.com/en-us/help/5094128](https://go.microsoft.com/fwlink/?linkid=2364762)
 
-[MSKB-5122871] Microsoft Corporation, "September 2026 - KB5122871", September 8, 2026, [https://www.catalog.update.microsoft.com/Search.aspx?q=5122871](https://go.microsoft.com/fwlink/?LinkId=2375902)
+[MSKB-5122871] Microsoft Corporation, "September 2026 - KB5122871", September 8, 2026, [https://support.microsoft.com/en-us/help/5122871](https://go.microsoft.com/fwlink/?LinkId=2375902)
 
-[MSKB-5122882] Microsoft Corporation, "September 2026 - KB5122882", September 8, 2026, [https://www.catalog.update.microsoft.com/Search.aspx?q=5122882](https://go.microsoft.com/fwlink/?LinkId=2376004)
+[MSKB-5122882] Microsoft Corporation, "September 2026 - KB5122882", September 8, 2026, [https://support.microsoft.com/en-us/help/5122882](https://go.microsoft.com/fwlink/?LinkId=2376004)
 
 [RFC1122] Braden, R., Ed., "Requirements for Internet Hosts -- Communication Layers", STD 3, RFC 1122, October 1989, [https://www.rfc-editor.org/rfc/rfc1122](https://go.microsoft.com/fwlink/?LinkId=112180)
 
@@ -11608,6 +11612,17 @@ For [**application NC**](#gt_application-nc) creation (see section [3.1.1.5.2.6]
 
 If the msDS-AllowedToDelegateTo [**attribute**](#gt_attribute) is specified as a part of the add operation, then the requester MUST possess SE_ENABLE_DELEGATION_PRIVILEGE.
 
+If the add operation is for objectClass “dnsNode” ([MS-ADSC](../MS-ADSC/MS-ADSC.md) section 2.37) and the name of the dnsNode is a wildcard “*” or of DNS_RECORD_TYPE “DNS_TYPE_NS 0x0002”, “DNS_TYPE_DNAME 0x0027”, “DNS_TYPE_SOA 0x0006” ([MS-DNSP](../MS-DNSP/MS-DNSP.md) section 2.2.2.1.1), the requestor MUST possess WRITE_DAC access right on the Parent Zone.
+
+This is controllable via a registry value under the path “HKLM\System\CurrentControlSet\Services\NTDS\Parameters” and key “DnsNodeValidationBypassFlags” of type DWORD.
+
+| Value | Meaning |
+| --- | --- |
+| 0x1 | Allow wildcard “*” without WRITE_DAC access right on the Parent Zone. |
+| 0x2 | Allow NS records without WRITE_DAC access right on the Parent Zone. |
+
+**Note**: Windows 8 operating system through Windows 11, version 26H2 operating system without [[MSFT-CVE-2026-124095]](https://go.microsoft.com/fwlink/?LinkId=2390742) and Windows Server 2012 operating system through Windows Server 2025 without [MSFT-CVE-2026-124095] do not perform the additional security check for the add operation for objectClass “dnsNode”.
+
 If any attributes being added are marked in the [**schema**](#gt_schema) as partition secrets (see the SE flag in section [2.2.9](#Section_2.2.9)), the requester MUST have the [**control access right**](#gt_control-access-right) DS-Write-Partition-Secrets on the root object of the [**naming context**](#gt_naming-context-nc) to which the modified object belongs.
 
 [**Access checks**](#gt_access-check) are not performed for [**replicated updates**](#gt_replicated-update).
@@ -11938,6 +11953,17 @@ If any attributes being directly modified are marked in the [**schema**](#gt_sch
 If the modify operation represents an Undelete operation, then additional security checks apply (see the Undelete operation in section [3.1.1.5.3.7](#Section_3.1.1.5.3.7)).
 
 If the msDS-AllowedToDelegateTo attribute is modified, then the requester MUST possess SE_ENABLE_DELEGATION_PRIVILEGE.
+
+If the modify operation is for objectClass “dnsNode” ([MS-ADSC](../MS-ADSC/MS-ADSC.md) section 2.37) and the name of the dnsNode is a wildcard “*” or of DNS_RECORD_TYPE “DNS_TYPE_NS 0x0002”, “DNS_TYPE_DNAME 0x0027”, “DNS_TYPE_SOA 0x0006” ([MS-DNSP](../MS-DNSP/MS-DNSP.md) section 2.2.2.1.1), the requestor MUST possess WRITE_DAC access right on the Parent Zone.
+
+This is controllable via a registry value under the path “HKLM\System\CurrentControlSet\Services\NTDS\Parameters” and key “DnsNodeValidationBypassFlags” of type DWORD.
+
+| Value | Meaning |
+| --- | --- |
+| 0x1 | Allow wildcard “*” without WRITE_DAC access right on the Parent Zone. |
+| 0x2 | Allow NS records without WRITE_DAC access right on the Parent Zone. |
+
+**Note**: Windows 8 through Windows 11, version 26H2 without [[MSFT-CVE-2026-124095]](https://go.microsoft.com/fwlink/?LinkId=2390742) and Windows Server 2012 through Windows Server 2025 without [MSFT-CVE-2026-124095] do not perform the additional security check for the modify operation for objectClass “dnsNode”.
 
 If a user, group, contact, or person class object contains the msDS-ObjectSoa ([MS-ADA2](../MS-ADA2/MS-ADA2.md) section 2.408) attribute set, and its value matches a Source of Authority policy common name in the SOA-policies container, the SOA modify rules MUST be applied.
 
@@ -12347,6 +12373,17 @@ The [**security context**](#gt_security-context) of the requester MUST be grante
 For a move operation, the requester MUST be granted right RIGHT_DS_CREATE_CHILD on *NP* for the objectClass of the [**object**](#gt_object) being added.
 
 For a move operation, the requester MUST be granted rights RIGHT_DELETE on *O*, or MUST be granted right RIGHT_DS_DELETE_CHILD on *P*.
+
+If the modify DN operation is for objectClass “dnsNode” ([MS-ADSC](../MS-ADSC/MS-ADSC.md) section 2.37) and the name of the dnsNode is a wildcard “*” or of DNS_RECORD_TYPE “DNS_TYPE_NS 0x0002”, “DNS_TYPE_DNAME 0x0027”, “DNS_TYPE_SOA 0x0006” ([MS-DNSP](../MS-DNSP/MS-DNSP.md) section 2.2.2.1.1), the requestor MUST possess WRITE_DAC access right on the Parent Zone.
+
+This is controllable via a registry value under the path “HKLM\System\CurrentControlSet\Services\NTDS\Parameters” and key “DnsNodeValidationBypassFlags” of type DWORD.
+
+| Value | Meaning |
+| --- | --- |
+| 0x1 | Allow wildcard “*” without WRITE_DAC access right on the Parent Zone. |
+| 0x2 | Allow NS records without WRITE_DAC access right on the Parent Zone. |
+
+**Note**: Windows 8 through Windows 11, version 26H2 without [[MSFT-CVE-2026-124095]](https://go.microsoft.com/fwlink/?LinkId=2390742) and Windows Server 2012 through Windows Server 2025 without [MSFT-CVE-2026-124095] do not perform the additional security check for the modify DN operation for objectClass “dnsNode”.
 
 In [**AD DS**](#gt_active-directory-domain-services-ad-ds), if *O* is within the [**config NC**](#gt_configuration-naming-context-config-nc) or [**schema NC**](#gt_schema-naming-context-schema-nc) and the RM control field of the [**security descriptor**](#gt_security-descriptor) of the object has the SECURITY_PRIVATE_OBJECT bit set, the requester MUST be the owner of the object to perform this operation.
 
@@ -28954,11 +28991,9 @@ The changes made to this document are listed in the following table. For more in
 
 | Section | Description | Revision class |
 | --- | --- | --- |
-| [3.1.1.3.3.42](#Section_3.1.1.3.3.42) setPriorityBoost | 51053 : Added information for PriorityBoost. | Major |
-| [6.1.4.2](#Section_6.1.4.2) msDS-Behavior-Version: DC Functional Level | 51189 : Added DS_BEHAVIOR versions and applicable domain controller operating systems. | Major |
-| [6.1.4.3](#Section_6.1.4.3) msDS-Behavior-Version: Domain NC Functional Level | 51189 : Added DS_BEHAVIOR versions and applicable domain controller operating systems. | Major |
-| [6.1.4.4](#Section_6.1.4.4) msDS-Behavior-Version: Forest Functional Level | 51189 : Added DS_BEHAVIOR versions and applicable domain controller operating systems. | Major |
-| [6.3.1.2](#Section_6.3.1.2) DS_FLAG Options Bits | 51188 : Added DS_FLAG Options Bits (FW10 and FW13) to the bit table. | Major |
+| [3.1.1.5.2.1](#Section_3.1.1.5.2.1) Security Considerations | Added support for performing additional security check for the add operation for objectClass "dnsNode". | Major |
+| [3.1.1.5.3.1](#Section_3.1.1.5.3.1) Security Considerations | Added support for performing additional security check for the modify operation for objectClass "dnsNode". | Major |
+| [3.1.1.5.4.1.1](#Section_3.1.1.5.4.1.1) Security Considerations | Added support for performing additional security check for the modify DN operation for objectClass "dnsNode". | Major |
 
 <a id="revision-history"></a>
 
@@ -29044,3 +29079,4 @@ The changes made to this document are listed in the following table. For more in
 | 5/25/2026 | 68.0 | Major | Significantly changed the technical content. |
 | 8/24/2026 | 69.0 | Major | Significantly changed the technical content. |
 | 10/26/2026 | 70.0 | Major | Significantly changed the technical content. |
+| 12/8/2026 | 71.0 | Major | Significantly changed the technical content. |
